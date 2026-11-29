@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.lilicould.liliblog.mapper.GameScoreMapper">
+
+    <select id="selectLeaderboard" resultType="cn.lilicould.liliblog.response.GameScoreRankVO">
+        SELECT gs.user_id AS userId,
+               u.nickname  AS nickname,
+               u.avatar    AS avatar,
+               gs.best_score AS bestScore,
+               gs.achieved_at AS achievedAt
+        FROM game_score gs
+        INNER JOIN `user` u
+                ON u.id = gs.user_id
+               AND u.deleted = 0
+               AND u.status = 1
+        WHERE gs.game_code = #{gameCode}
+          AND gs.deleted = 0
+        ORDER BY gs.best_score DESC, gs.achieved_at ASC
+        LIMIT #{limit}
+    </select>
+
+    <update id="updateIfHigher">
+        UPDATE game_score
+        SET best_score  = #{score},
+            achieved_at = #{achievedAt},
+            update_time = NOW()
+        WHERE game_code = #{gameCode}
+          AND user_id = #{userId}
+          AND deleted = 0
+          AND best_score &lt; #{score}
+    </update>
+
+</mapper>

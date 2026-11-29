@@ -24,7 +24,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseCookie;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -75,8 +74,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "注册接口", description = "注册接口")
+    @Operation(summary = "注册接口", description = "注册接口，需要邮箱验证码")
     @ApiResponse(responseCode = "200",description = "响应成功，注册成功与否看响应状态码")
     public Result<?> register(@RequestBody @Validated RegisterRequest request) {
         authService.register(request);

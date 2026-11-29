@@ -33,6 +33,10 @@ public class RegisterRequest implements Serializable {
     @Schema(description = "邮箱", example = "lilicould@qq.com", requiredMode = Schema.RequiredMode.REQUIRED)
     private String email;
 
+    @NotBlank(message = "验证码不能为空")
+    @Schema(description = "邮箱验证码", example = "655145", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String code;
+
     @NotBlank(message = "昵称不能为空")
     @Size(max = 16, message = "昵称长度不能超过16位")
     @Schema(description = "昵称", example = "立里可",requiredMode = Schema.RequiredMode.REQUIRED)

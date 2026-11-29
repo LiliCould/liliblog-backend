@@ -51,6 +51,11 @@ public enum CodeEnum {
     BLOG_CONFIG_NOT_FOUND(3013, "站点配置不存在"),
     BLOG_CONFIG_INVALID(3014, "站点配置内容不合法"),
 
+    // 游戏 4xxx
+    GAME_NOT_SUPPORTED(4000, "不支持的游戏"),
+    GAME_SCORE_OUT_OF_RANGE(4001, "分数超出合理范围"),
+    GAME_SUBMIT_TOO_FREQUENT(4002, "提交过于频繁，请稍后再试"),
+
     // 系统错误 5xxx
     SYSTEM_ERROR(5000, "系统异常，请稍后重试"),
     DB_ERROR(5001, "数据库错误"),

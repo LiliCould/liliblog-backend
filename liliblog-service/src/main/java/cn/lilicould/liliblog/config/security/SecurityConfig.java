@@ -96,6 +96,7 @@ public class SecurityConfig {
                     .requestMatchers(HttpMethod.GET, "/api/article/**").permitAll() // 放行文章接口的GET请求方法
                     .requestMatchers(HttpMethod.GET, "/api/category/**").permitAll() // 放行分类接口的GET请求方法
                     .requestMatchers(HttpMethod.GET, "/api/tag/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/game/**").permitAll() // 排行榜公开访问
                     .requestMatchers(HttpMethod.GET, "/api/user/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/comment/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/blog-config/**").permitAll() // 放行站点配置的GET请求方法

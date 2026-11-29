@@ -54,6 +54,13 @@ public class AuthServiceImpl implements AuthService {
             throw new BusinessException(CodeEnum.PASSWORD_MISMATCH);
         }
 
+        // 校验邮箱验证码（与邮箱登录共用同一套 Redis 验证码）
+        String redisCode = redisHelper.get(
+                RedisPrefixConstant.AUTH_EMAIL_CODE + request.getEmail(), String.class);
+        if (redisCode == null || !redisCode.equals(request.getCode())) {
+            throw new BusinessException(CodeEnum.CODE_ERROR);
+        }
+
         // 判重
         if (userService.exists(new LambdaQueryWrapper<User>()
                 .eq(User::getUsername, request.getUsername()))) {
@@ -73,6 +80,9 @@ public class AuthServiceImpl implements AuthService {
         user.setStatus(StatusConstant.ENABLED);
 
         userService.save(user);
+
+        // 注册成功，删除已使用的验证码
+        redisHelper.delete(RedisPrefixConstant.AUTH_EMAIL_CODE + request.getEmail());
     }
 
     /**
