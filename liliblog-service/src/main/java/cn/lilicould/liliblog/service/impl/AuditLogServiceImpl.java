@@ -1,5 +1,6 @@
 package cn.lilicould.liliblog.service.impl;
 
+import cn.lilicould.liliblog.converter.BeanConverter;
 import cn.lilicould.liliblog.mapper.AuditLogMapper;
 import cn.lilicould.liliblog.query.AuditQuery;
 import cn.lilicould.liliblog.response.AuditLogVO;
@@ -9,7 +10,6 @@ import cn.lilicould.liliblog.service.AuditLogService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -25,9 +25,11 @@ public class AuditLogServiceImpl extends ServiceImpl<AuditLogMapper, AuditLog>
 
 
     private final AuditLogMapper auditLogMapper;
+    private final BeanConverter beanConverter;
 
-    public AuditLogServiceImpl(AuditLogMapper auditLogMapper) {
+    public AuditLogServiceImpl(AuditLogMapper auditLogMapper, BeanConverter beanConverter) {
         this.auditLogMapper = auditLogMapper;
+        this.beanConverter = beanConverter;
     }
 
     /**
@@ -62,11 +64,9 @@ public class AuditLogServiceImpl extends ServiceImpl<AuditLogMapper, AuditLog>
             return PageInfo.empty(auditQuery.getCurrent(), auditQuery.getSize());
         }
 
-        List<AuditLogVO> records = page.getRecords().stream().map(auditLog -> {
-            AuditLogVO auditLogVO = new AuditLogVO();
-            BeanUtils.copyProperties(auditLog, auditLogVO);
-            return auditLogVO;
-        }).toList();
+        List<AuditLogVO> records = page.getRecords().stream()
+                .map(beanConverter::toAuditLogVO)
+                .toList();
 
         // 构建返回结果
         Page<AuditLogVO> auditLogPage = new Page<>(page.getCurrent(), page.getSize(),page.getTotal());

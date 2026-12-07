@@ -6,6 +6,7 @@ import cn.lilicould.liliblog.constant.OrderConstant;
 import cn.lilicould.liliblog.constant.RedisPrefixConstant;
 import cn.lilicould.liliblog.constant.StatusConstant;
 import cn.lilicould.liliblog.context.BaseContext;
+import cn.lilicould.liliblog.converter.BeanConverter;
 import cn.lilicould.liliblog.entity.*;
 import cn.lilicould.liliblog.enums.CodeEnum;
 import cn.lilicould.liliblog.enums.TargetType;
@@ -29,7 +30,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -70,6 +70,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article>
     private final InfoProperties infoProperties;
     private final RedisHelper redisHelper;
     private final FileRefService fileRefService;
+    private final BeanConverter beanConverter;
 
     /**
      * ngram 全文索引的最小分词长度（与 ngram_token_size 保持一致）。
@@ -105,8 +106,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article>
      * 关联数据（作者、更新者、分类、标签、点赞数、评论数）一次性批量加载，避免 N+1。
      */
     private ArticleDetailsVO buildArticleDetails(Article article) {
-        ArticleDetailsVO articleDetailsVO = new ArticleDetailsVO();
-        BeanUtils.copyProperties(article, articleDetailsVO);
+        ArticleDetailsVO articleDetailsVO = beanConverter.toArticleDetailsVO(article);
 
         ArticleExtras extras = loadArticleExtras(List.of(article));
         fillArticleDetailsVO(articleDetailsVO, article, extras);
@@ -245,8 +245,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article>
         Integer oldStatus = existing.getStatus();
 
         // 拷贝数据
-        Article article = new Article();
-        BeanUtils.copyProperties(articleUpdateRequest, article);
+        Article article = beanConverter.toArticle(articleUpdateRequest);
         article.setId(id);
 
         // 将markdown内容转为HTML
@@ -556,8 +555,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article>
     public void save(ArticleCreateRequest articleCreateRequest) {
 
         // 拷贝数据
-        Article article = new Article();
-        BeanUtils.copyProperties(articleCreateRequest, article);
+        Article article = beanConverter.toArticle(articleCreateRequest);
 
         // 将markdown内容转为HTML
         String contentHtml = MarkdownUtil.markdownToHtml(article.getContent());
@@ -653,8 +651,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article>
     }
 
     private ArticleVO toArticleVO(Article article, ArticleExtras extras) {
-        ArticleVO articleVO = new ArticleVO();
-        BeanUtils.copyProperties(article, articleVO);
+        ArticleVO articleVO = beanConverter.toArticleVO(article);
         fillArticleVO(articleVO, article, extras);
         return articleVO;
     }
@@ -698,11 +695,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article>
         return categoryMapper.selectBatchIds(categoryIds).stream()
                 // 与原先 buildCategoryVO 一致：禁用的分类不返回
                 .filter(category -> !StatusConstant.DISABLED.equals(category.getStatus()))
-                .collect(Collectors.toMap(Category::getId, category -> {
-                    CategoryVO categoryVO = new CategoryVO();
-                    BeanUtils.copyProperties(category, categoryVO);
-                    return categoryVO;
-                }));
+                .collect(Collectors.toMap(Category::getId, beanConverter::toCategoryVO));
     }
 
     /**
@@ -724,11 +717,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article>
 
         Set<Long> tagIds = relations.stream().map(ArticleTag::getTagId).collect(Collectors.toSet());
         Map<Long, TagVO> tagVOMap = tagMapper.selectBatchIds(tagIds).stream()
-                .collect(Collectors.toMap(Tag::getId, tag -> {
-                    TagVO tagVO = new TagVO();
-                    BeanUtils.copyProperties(tag, tagVO);
-                    return tagVO;
-                }));
+                .collect(Collectors.toMap(Tag::getId, beanConverter::toTagVO));
 
         Map<Long, List<TagVO>> result = new HashMap<>();
         for (ArticleTag relation : relations) {

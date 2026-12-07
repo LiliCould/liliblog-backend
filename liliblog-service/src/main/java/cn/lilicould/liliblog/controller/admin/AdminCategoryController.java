@@ -4,6 +4,7 @@ import cn.lilicould.liliblog.enums.CodeEnum;
 import cn.lilicould.liliblog.exception.BusinessException;
 import cn.lilicould.liliblog.result.Result;
 import cn.lilicould.liliblog.util.PageUtil;
+import cn.lilicould.liliblog.converter.BeanConverter;
 import cn.lilicould.liliblog.query.CategoryQuery;
 import cn.lilicould.liliblog.request.CategoryCreateRequest;
 import cn.lilicould.liliblog.request.CategoryUpdateRequest;
@@ -16,7 +17,6 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
-import org.springframework.beans.BeanUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,6 +30,7 @@ import java.util.List;
 public class AdminCategoryController {
 
     private final CategoryService categoryService;
+    private final BeanConverter beanConverter;
 
     @GetMapping
     @Operation(summary = "获取分类列表", description = "管理员后台，获取分类列表")
@@ -52,9 +53,7 @@ public class AdminCategoryController {
             throw new BusinessException(CodeEnum.CATEGORY_NOT_FOUND);
         }
 
-        CategoryVO categoryVO = new CategoryVO();
-
-        BeanUtils.copyProperties(category, categoryVO);
+        CategoryVO categoryVO = beanConverter.toCategoryVO(category);
         return Result.success(categoryVO);
     }
 

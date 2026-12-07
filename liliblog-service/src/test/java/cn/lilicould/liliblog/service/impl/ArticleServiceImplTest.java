@@ -4,6 +4,7 @@ import cn.lilicould.liliblog.cache.RedisHelper;
 import cn.lilicould.liliblog.config.properties.InfoProperties;
 import cn.lilicould.liliblog.constant.StatusConstant;
 import cn.lilicould.liliblog.context.BaseContext;
+import cn.lilicould.liliblog.converter.BeanConverter;
 import cn.lilicould.liliblog.domain.security.SecurityUser;
 import cn.lilicould.liliblog.entity.*;
 import cn.lilicould.liliblog.enums.CodeEnum;
@@ -36,6 +37,7 @@ import org.mockito.quality.Strictness;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.mapstruct.factory.Mappers;
 
 import java.util.HashMap;
 import java.util.List;
@@ -103,7 +105,8 @@ class ArticleServiceImplTest {
         ArticleServiceImpl service = new ArticleServiceImpl(
                 articleMapper, userMapper, likeRecordMapper, commentMapper,
                 categoryMapper, tagMapper, articleTagMapper, userService,
-                emailTemplateService, infoProperties, redisHelper, fileRefService);
+                emailTemplateService, infoProperties, redisHelper, fileRefService,
+                Mappers.getMapper(BeanConverter.class));
         ReflectionTestUtils.setField(service, "baseMapper", articleMapper);
         return service;
     }

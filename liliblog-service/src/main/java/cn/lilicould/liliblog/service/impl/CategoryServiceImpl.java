@@ -4,6 +4,7 @@ import cn.lilicould.liliblog.annotation.Audit;
 import cn.lilicould.liliblog.constant.OrderConstant;
 import cn.lilicould.liliblog.constant.StatusConstant;
 import cn.lilicould.liliblog.context.BaseContext;
+import cn.lilicould.liliblog.converter.BeanConverter;
 import cn.lilicould.liliblog.enums.CodeEnum;
 import cn.lilicould.liliblog.exception.BusinessException;
 import cn.lilicould.liliblog.mapper.CategoryMapper;
@@ -18,7 +19,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import org.springframework.beans.BeanUtils;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,8 +32,11 @@ import java.util.List;
 * @createDate 2026-05-08 16:58:41
 */
 @Service
+@RequiredArgsConstructor
 public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category>
     implements CategoryService{
+
+    private final BeanConverter beanConverter;
 
     /**
      * 获取分类列表
@@ -70,17 +74,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category>
         }
 
         // 转换为VO
-        List<CategoryVO> categoryVOList = categoryPage.getRecords().stream().map(category -> {
-            CategoryVO categoryVO = new CategoryVO();
-            categoryVO.setId(category.getId());
-            categoryVO.setName(category.getName());
-            categoryVO.setStatus(category.getStatus());
-            categoryVO.setSlug(category.getSlug());
-            categoryVO.setDescription(category.getDescription());
-            categoryVO.setSortOrder(category.getSortOrder());
-            categoryVO.setCreateTime(category.getCreateTime());
-            return categoryVO;
-        }).toList();
+        List<CategoryVO> categoryVOList = beanConverter.toCategoryVOList(categoryPage.getRecords());
 
         Page<CategoryVO> voPage = new Page<>(categoryPage.getCurrent(), categoryPage.getSize(), categoryPage.getTotal());
         voPage.setRecords(categoryVOList);
@@ -102,8 +96,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category>
             target = "#id"
     )
     public void update(Long id, CategoryUpdateRequest categoryCreateRequest) {
-        Category category = new Category();
-        BeanUtils.copyProperties(categoryCreateRequest, category);
+        Category category = beanConverter.toCategory(categoryCreateRequest);
         category.setId(id);
         // 检查分类是否存在
         if (!this.exists(new LambdaQueryWrapper<Category>().eq(Category::getId, id))) {
@@ -133,8 +126,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category>
             target = "#categoryCreateRequest.getName()"
     )
     public void save(CategoryCreateRequest categoryCreateRequest) {
-        Category category = new Category();
-        BeanUtils.copyProperties(categoryCreateRequest, category);
+        Category category = beanConverter.toCategory(categoryCreateRequest);
         category.setStatus(StatusConstant.ENABLED);
 
         // 检查别名和分类名是否已存在

@@ -1,6 +1,7 @@
 package cn.lilicould.liliblog.service.impl;
 
 import cn.lilicould.liliblog.entity.AuditLog;
+import cn.lilicould.liliblog.converter.BeanConverter;
 import cn.lilicould.liliblog.mapper.AuditLogMapper;
 import cn.lilicould.liliblog.query.AuditQuery;
 import cn.lilicould.liliblog.response.AuditLogVO;
@@ -15,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.mapstruct.factory.Mappers;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -39,7 +41,7 @@ class AuditLogServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        auditLogService = new AuditLogServiceImpl(auditLogMapper);
+        auditLogService = new AuditLogServiceImpl(auditLogMapper, Mappers.getMapper(BeanConverter.class));
         ReflectionTestUtils.setField(auditLogService, "baseMapper", auditLogMapper);
     }
 

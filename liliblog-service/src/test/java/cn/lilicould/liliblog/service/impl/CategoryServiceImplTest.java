@@ -2,6 +2,7 @@ package cn.lilicould.liliblog.service.impl;
 
 import cn.lilicould.liliblog.constant.StatusConstant;
 import cn.lilicould.liliblog.context.BaseContext;
+import cn.lilicould.liliblog.converter.BeanConverter;
 import cn.lilicould.liliblog.domain.security.SecurityUser;
 import cn.lilicould.liliblog.entity.Category;
 import cn.lilicould.liliblog.entity.User;
@@ -26,6 +27,7 @@ import org.mockito.quality.Strictness;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.mapstruct.factory.Mappers;
 
 import java.util.List;
 
@@ -52,7 +54,7 @@ class CategoryServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        categoryService = new CategoryServiceImpl();
+        categoryService = new CategoryServiceImpl(Mappers.getMapper(BeanConverter.class));
         ReflectionTestUtils.setField(categoryService, "baseMapper", categoryMapper);
     }
 

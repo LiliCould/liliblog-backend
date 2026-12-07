@@ -4,6 +4,7 @@ import cn.lilicould.liliblog.enums.CodeEnum;
 import cn.lilicould.liliblog.exception.BusinessException;
 import cn.lilicould.liliblog.result.Result;
 import cn.lilicould.liliblog.util.PageUtil;
+import cn.lilicould.liliblog.converter.BeanConverter;
 import cn.lilicould.liliblog.query.TagQuery;
 import cn.lilicould.liliblog.request.TagCreateRequest;
 import cn.lilicould.liliblog.request.TagUpdateRequest;
@@ -15,7 +16,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
-import org.springframework.beans.BeanUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -30,6 +30,7 @@ import java.util.List;
 public class AdminTagController {
 
     private final TagService tagService;
+    private final BeanConverter beanConverter;
 
     @GetMapping
     @Operation(summary = "分页获取标签列表")
@@ -57,8 +58,7 @@ public class AdminTagController {
         }
 
         // 转换VO返回
-        TagVO tagVO = new TagVO();
-        BeanUtils.copyProperties(tag, tagVO);
+        TagVO tagVO = beanConverter.toTagVO(tag);
         return Result.success(tagVO);
     }
 

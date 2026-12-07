@@ -1,6 +1,7 @@
 package cn.lilicould.liliblog.service.impl;
 
 import cn.lilicould.liliblog.entity.Tag;
+import cn.lilicould.liliblog.converter.BeanConverter;
 import cn.lilicould.liliblog.enums.CodeEnum;
 import cn.lilicould.liliblog.exception.BusinessException;
 import cn.lilicould.liliblog.mapper.TagMapper;
@@ -20,6 +21,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.mapstruct.factory.Mappers;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -45,7 +47,7 @@ class TagServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        tagService = new TagServiceImpl();
+        tagService = new TagServiceImpl(Mappers.getMapper(BeanConverter.class));
         ReflectionTestUtils.setField(tagService, "baseMapper", tagMapper);
     }
 

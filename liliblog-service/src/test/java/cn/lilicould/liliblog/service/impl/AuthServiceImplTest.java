@@ -3,6 +3,7 @@ package cn.lilicould.liliblog.service.impl;
 import cn.lilicould.liliblog.cache.RedisHelper;
 import cn.lilicould.liliblog.constant.RedisPrefixConstant;
 import cn.lilicould.liliblog.constant.StatusConstant;
+import cn.lilicould.liliblog.converter.BeanConverter;
 import cn.lilicould.liliblog.enums.CodeEnum;
 import cn.lilicould.liliblog.enums.RoleType;
 import cn.lilicould.liliblog.exception.BusinessException;
@@ -23,6 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.mapstruct.factory.Mappers;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -61,7 +63,8 @@ class AuthServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        authService = new AuthServiceImpl(passwordEncoder, userService, factory, redisHelper, emailTemplateService);
+        authService = new AuthServiceImpl(passwordEncoder, userService, factory, redisHelper, emailTemplateService,
+                Mappers.getMapper(BeanConverter.class));
     }
 
     @Test
@@ -105,6 +108,7 @@ class AuthServiceImplTest {
     @Test
     void registerWithUsernameExistsThrows() {
         RegisterRequest request = buildRegisterRequest();
+        stubValidCode(request);
         when(userService.exists(any(Wrapper.class))).thenReturn(true);
 
         BusinessException ex = assertThrows(BusinessException.class, () -> authService.register(request));
@@ -114,6 +118,7 @@ class AuthServiceImplTest {
     @Test
     void registerWithEmailExistsThrows() {
         RegisterRequest request = buildRegisterRequest();
+        stubValidCode(request);
         when(userService.exists(any(Wrapper.class))).thenReturn(false, true);
 
         BusinessException ex = assertThrows(BusinessException.class, () -> authService.register(request));
@@ -123,6 +128,7 @@ class AuthServiceImplTest {
     @Test
     void registerSuccessEncodesPasswordAndSavesUser() {
         RegisterRequest request = buildRegisterRequest();
+        stubValidCode(request);
         when(userService.exists(any(Wrapper.class))).thenReturn(false, false);
         when(passwordEncoder.encode("123456")).thenReturn("encoded-hash");
 
@@ -165,6 +171,12 @@ class AuthServiceImplTest {
         request.setConfirmPassword("123456");
         request.setEmail("user1@test.com");
         request.setNickname("用户一");
+        request.setCode("123456");
         return request;
+    }
+
+    private void stubValidCode(RegisterRequest request) {
+        when(redisHelper.get(RedisPrefixConstant.AUTH_EMAIL_CODE + request.getEmail(), String.class))
+                .thenReturn(request.getCode());
     }
 }

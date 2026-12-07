@@ -2,6 +2,7 @@ package cn.lilicould.liliblog.controller.user;
 
 import cn.lilicould.liliblog.constant.StatusConstant;
 import cn.lilicould.liliblog.context.BaseContext;
+import cn.lilicould.liliblog.converter.BeanConverter;
 import cn.lilicould.liliblog.enums.CodeEnum;
 import cn.lilicould.liliblog.exception.BusinessException;
 import cn.lilicould.liliblog.result.Result;
@@ -18,7 +19,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springdoc.core.annotations.ParameterObject;
-import org.springframework.beans.BeanUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -29,9 +29,11 @@ import org.springframework.web.bind.annotation.*;
 public class CategoryController {
 
     private final CategoryService categoryService;
+    private final BeanConverter beanConverter;
 
-    public CategoryController(CategoryService categoryService) {
+    public CategoryController(CategoryService categoryService, BeanConverter beanConverter) {
         this.categoryService = categoryService;
+        this.beanConverter = beanConverter;
     }
 
 
@@ -48,8 +50,7 @@ public class CategoryController {
         if (!StatusConstant.ENABLED.equals(category.getStatus()) && !BaseContext.isAdmin()) {
             return Result.error(CodeEnum.CATEGORY_NOT_FOUND);
         }
-        CategoryVO categoryVO = new CategoryVO();
-        BeanUtils.copyProperties(category, categoryVO);
+        CategoryVO categoryVO = beanConverter.toCategoryVO(category);
 
         return Result.success(categoryVO);
     }
@@ -75,8 +76,7 @@ public class CategoryController {
             categoryCreateRequest.setSortOrder(1);
         }
         // 拷贝参数
-        Category category = new Category();
-        BeanUtils.copyProperties(categoryCreateRequest, category);
+        Category category = beanConverter.toCategory(categoryCreateRequest);
 
         // 检查分类名是否已存在
         if (categoryService.exists(new LambdaQueryWrapper<Category>().eq(Category::getName, category.getName()))) {

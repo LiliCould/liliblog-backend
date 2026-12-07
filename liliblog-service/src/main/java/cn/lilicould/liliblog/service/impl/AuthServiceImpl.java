@@ -3,6 +3,7 @@ package cn.lilicould.liliblog.service.impl;
 import cn.lilicould.liliblog.cache.RedisHelper;
 import cn.lilicould.liliblog.constant.RedisPrefixConstant;
 import cn.lilicould.liliblog.constant.StatusConstant;
+import cn.lilicould.liliblog.converter.BeanConverter;
 import cn.lilicould.liliblog.enums.CodeEnum;
 import cn.lilicould.liliblog.enums.RoleType;
 import cn.lilicould.liliblog.exception.BusinessException;
@@ -18,7 +19,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -35,6 +35,7 @@ public class AuthServiceImpl implements AuthService {
     private final LoginStrategyFactory factory; // 登录策略工厂
     private final RedisHelper redisHelper;
     private final EmailTemplateService emailTemplateService;
+    private final BeanConverter beanConverter;
 
 
     @Override
@@ -71,9 +72,7 @@ public class AuthServiceImpl implements AuthService {
             throw new BusinessException(CodeEnum.EMAIL_ALREADY_EXISTS);
         }
 
-        User user = new User();
-
-        BeanUtils.copyProperties(request, user);
+        User user = beanConverter.toUser(request);
 
         user.setPassword(passwordEncoder.encode(request.getPassword())); // 密码加密存储
         user.setRole(RoleType.USER.getCode()); // 注册设置身份为USER

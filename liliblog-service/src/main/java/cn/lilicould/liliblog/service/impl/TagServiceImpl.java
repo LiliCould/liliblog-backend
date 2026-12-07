@@ -2,6 +2,7 @@ package cn.lilicould.liliblog.service.impl;
 
 import cn.lilicould.liliblog.annotation.Audit;
 import cn.lilicould.liliblog.constant.OrderConstant;
+import cn.lilicould.liliblog.converter.BeanConverter;
 import cn.lilicould.liliblog.enums.CodeEnum;
 import cn.lilicould.liliblog.exception.BusinessException;
 import cn.lilicould.liliblog.mapper.TagMapper;
@@ -16,7 +17,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import org.springframework.beans.BeanUtils;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,8 +30,11 @@ import java.util.List;
 * @createDate 2026-05-08 16:58:41
 */
 @Service
+@RequiredArgsConstructor
 public class TagServiceImpl extends ServiceImpl<TagMapper, Tag>
     implements TagService{
+
+    private final BeanConverter beanConverter;
 
     /**
      * 获取标签列表
@@ -54,13 +58,7 @@ public class TagServiceImpl extends ServiceImpl<TagMapper, Tag>
         Page<Tag> tagPage = page(page, queryWrapper);
 
         // 转换为VO
-        List<TagVO> records = tagPage.getRecords().stream().map(tag -> TagVO.builder()
-                .id(tag.getId())
-                .name(tag.getName())
-                .color(tag.getColor())
-                .createTime(tag.getCreateTime())
-                .updateTime(tag.getUpdateTime())
-                .build()).toList();
+        List<TagVO> records = beanConverter.toTagVOList(tagPage.getRecords());
 
         // 转换为PageInfo对象返回
         Page<TagVO> tagVOPage = Page.of(tagPage.getCurrent(), tagPage.getSize(), tagPage.getTotal());
@@ -87,8 +85,7 @@ public class TagServiceImpl extends ServiceImpl<TagMapper, Tag>
             throw new BusinessException(CodeEnum.TAG_ALREADY_EXISTS);
         }
 
-        Tag tag = new Tag();
-        BeanUtils.copyProperties(tagCreateRequest, tag);
+        Tag tag = beanConverter.toTag(tagCreateRequest);
         this.save(tag);
     }
 
@@ -119,8 +116,7 @@ public class TagServiceImpl extends ServiceImpl<TagMapper, Tag>
             throw new BusinessException(CodeEnum.TAG_ALREADY_EXISTS);
         }
         // 更新
-        Tag tag = new Tag();
-        BeanUtils.copyProperties(tagUpdateRequest, tag);
+        Tag tag = beanConverter.toTag(tagUpdateRequest);
         tag.setId(id);
         this.updateById(tag);
     }

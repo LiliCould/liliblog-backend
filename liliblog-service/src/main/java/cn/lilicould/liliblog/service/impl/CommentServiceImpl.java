@@ -3,6 +3,7 @@ package cn.lilicould.liliblog.service.impl;
 import cn.lilicould.liliblog.constant.OrderConstant;
 import cn.lilicould.liliblog.constant.StatusConstant;
 import cn.lilicould.liliblog.context.BaseContext;
+import cn.lilicould.liliblog.converter.BeanConverter;
 import cn.lilicould.liliblog.enums.CodeEnum;
 import cn.lilicould.liliblog.enums.TargetType;
 import cn.lilicould.liliblog.exception.BusinessException;
@@ -28,7 +29,6 @@ import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,13 +56,15 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, Comment>
     private final CommentMapper commentMapper;
     private final ArticleService articleService;
     private final IpUtil ipUtil;
+    private final BeanConverter beanConverter;
 
-    public CommentServiceImpl(LikeRecordMapper likeRecordMapper, UserMapper userMapper, CommentMapper commentMapper, ArticleService articleService, IpUtil ipUtil) {
+    public CommentServiceImpl(LikeRecordMapper likeRecordMapper, UserMapper userMapper, CommentMapper commentMapper, ArticleService articleService, IpUtil ipUtil, BeanConverter beanConverter) {
         this.likeRecordMapper = likeRecordMapper;
         this.userMapper = userMapper;
         this.commentMapper = commentMapper;
         this.articleService = articleService;
         this.ipUtil = ipUtil;
+        this.beanConverter = beanConverter;
     }
 
     /**
@@ -210,8 +212,7 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, Comment>
     @Override
     @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     public void createComment(CommentCreateRequest commentCreateRequest, HttpServletRequest request) {
-        Comment comment = new Comment();
-        BeanUtils.copyProperties(commentCreateRequest, comment);
+        Comment comment = beanConverter.toComment(commentCreateRequest);
 
         // 判断文章是否存在
         if (!articleService.exists(new LambdaQueryWrapper<Article>()

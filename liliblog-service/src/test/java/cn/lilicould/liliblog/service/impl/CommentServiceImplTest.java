@@ -2,6 +2,7 @@ package cn.lilicould.liliblog.service.impl;
 
 import cn.lilicould.liliblog.constant.StatusConstant;
 import cn.lilicould.liliblog.context.BaseContext;
+import cn.lilicould.liliblog.converter.BeanConverter;
 import cn.lilicould.liliblog.domain.security.SecurityUser;
 import cn.lilicould.liliblog.entity.Article;
 import cn.lilicould.liliblog.entity.Comment;
@@ -35,6 +36,7 @@ import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.mapstruct.factory.Mappers;
 
 import java.util.HashMap;
 import java.util.List;
@@ -83,7 +85,8 @@ class CommentServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        commentService = new CommentServiceImpl(likeRecordMapper, userMapper, commentMapper, articleService, ipUtil);
+        commentService = new CommentServiceImpl(likeRecordMapper, userMapper, commentMapper, articleService, ipUtil,
+                Mappers.getMapper(BeanConverter.class));
         ReflectionTestUtils.setField(commentService, "baseMapper", commentMapper);
     }
 
