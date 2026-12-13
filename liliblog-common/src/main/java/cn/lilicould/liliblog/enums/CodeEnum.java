@@ -50,6 +50,9 @@ public enum CodeEnum {
     FILE_RECORD_NOT_FOUND(3012, "文件记录不存在"),
     BLOG_CONFIG_NOT_FOUND(3013, "站点配置不存在"),
     BLOG_CONFIG_INVALID(3014, "站点配置内容不合法"),
+    MESSAGE_NOT_FOUND(3015, "留言不存在"),
+    MESSAGE_SUBMIT_TOO_FREQUENT(3016, "留言太频繁，请稍后再试"),
+    MESSAGE_DAILY_LIMIT_EXCEEDED(3017, "今天的留言次数已用完，请明天再来"),
 
     // 游戏 4xxx
     GAME_NOT_SUPPORTED(4000, "不支持的游戏"),

@@ -14,6 +14,9 @@ public class StatusConstant {
     // ========== 评论状态 ==========
     public static final Integer COMMENT_PENDING = 0;    // 审核中
     public static final Integer COMMENT_PUBLISHED = 1;  // 已发布
+    // ========== 留言状态 ==========
+    public static final Integer MESSAGE_PENDING = 0;    // 审核中
+    public static final Integer MESSAGE_PUBLISHED = 1;  // 已发布
     // ========== 点赞目标类型 ==========
     public static final Integer TARGET_ARTICLE = 0;  // 文章
     public static final Integer TARGET_COMMENT = 1;  // 评论

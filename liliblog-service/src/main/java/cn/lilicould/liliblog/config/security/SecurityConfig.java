@@ -99,6 +99,8 @@ public class SecurityConfig {
                     .requestMatchers(HttpMethod.GET, "/api/game/**").permitAll() // 排行榜公开访问
                     .requestMatchers(HttpMethod.GET, "/api/user/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/comment/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/message/**").permitAll() // 留言列表公开访问
+                    .requestMatchers(HttpMethod.POST, "/api/message").permitAll() // 游客也可发布留言
                     .requestMatchers(HttpMethod.GET, "/api/blog-config/**").permitAll() // 放行站点配置的GET请求方法
 
                     // 其他所有请求都需要认证才能访问
