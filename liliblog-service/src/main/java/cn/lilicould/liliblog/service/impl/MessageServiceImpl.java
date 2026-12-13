@@ -82,7 +82,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     @Override
     public PageInfo<MessageVO> getMessageList(MessageQuery messageQuery) {
         if (!MessageScene.isValid(messageQuery.getScene())) {
-            throw paramError("不支持的留言场景");
+            throw new BusinessException(CodeEnum.MESSAGE_SCENE_UNSUPPORTED);
         }
 
         Page<Message> page = new Page<>(messageQuery.getCurrent(), messageQuery.getSize());
@@ -112,7 +112,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     public PageInfo<MessageVO> getChildMessageList(MessageQuery messageQuery) {
         Long rootId = messageQuery.getId();
         if (rootId == null) {
-            throw paramError("根留言ID不能为空");
+            throw new BusinessException(CodeEnum.PARAM_MISSING, "根留言ID");
         }
 
         Page<Message> page = new Page<>(messageQuery.getCurrent(), messageQuery.getSize());
@@ -172,7 +172,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     public void createMessage(MessageCreateRequest request, HttpServletRequest httpRequest) {
         if (!MessageScene.isValid(request.getScene())) {
-            throw paramError("不支持的留言场景");
+            throw new BusinessException(CodeEnum.MESSAGE_SCENE_UNSUPPORTED);
         }
 
         String ip = ipUtil.getIpAddress(httpRequest);
@@ -304,18 +304,15 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
 
     private String normalizeNickname(String nickname) {
         if (!StringUtils.hasText(nickname)) {
-            throw paramError("请填写昵称");
+            throw new BusinessException(CodeEnum.PARAM_MISSING, "昵称");
         }
-        String value = nickname.trim();
-        if (value.length() > 32) {
-            throw paramError("昵称长度不能超过32个字符");
-        }
-        return value;
+        // 长度上限由 MessageCreateRequest 的 @Size 校验，这里只做去空格
+        return nickname.trim();
     }
 
     private String normalizeEmail(String email) {
         if (!StringUtils.hasText(email)) {
-            throw paramError("请填写邮箱");
+            throw new BusinessException(CodeEnum.PARAM_MISSING, "邮箱");
         }
         return email.trim();
     }
@@ -326,13 +323,9 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
         }
         String value = avatar.trim();
         if (!PRESET_AVATAR_PATTERN.matcher(value).matches()) {
-            throw paramError("头像不在可选范围内");
+            throw new BusinessException(CodeEnum.MESSAGE_AVATAR_INVALID);
         }
         return value;
-    }
-
-    private BusinessException paramError(String message) {
-        return new BusinessException(CodeEnum.COMMON_PARAM_ERROR.getCode(), message);
     }
 
     private List<MessageVO> toMessageVOList(List<Message> messages) {

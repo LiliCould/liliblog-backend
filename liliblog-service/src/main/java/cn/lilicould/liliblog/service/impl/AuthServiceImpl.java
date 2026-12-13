@@ -52,14 +52,14 @@ public class AuthServiceImpl implements AuthService {
     public void register(RegisterRequest request) {
         // 密码校验
         if (!request.getPassword().equals(request.getConfirmPassword())) {
-            throw new BusinessException(CodeEnum.PASSWORD_MISMATCH);
+            throw new BusinessException(CodeEnum.PASSWORD_CONFIRM_MISMATCH);
         }
 
         // 校验邮箱验证码（与邮箱登录共用同一套 Redis 验证码）
         String redisCode = redisHelper.get(
                 RedisPrefixConstant.AUTH_EMAIL_CODE + request.getEmail(), String.class);
         if (redisCode == null || !redisCode.equals(request.getCode())) {
-            throw new BusinessException(CodeEnum.CODE_ERROR);
+            throw new BusinessException(CodeEnum.VERIFY_CODE_ERROR);
         }
 
         // 判重
@@ -95,7 +95,7 @@ public class AuthServiceImpl implements AuthService {
 
         // 检查redis中是否存在验证码
         if (redisHelper.exists(RedisPrefixConstant.AUTH_EMAIL_CODE + email)) {
-            throw new BusinessException(CodeEnum.REPEAT_OPERATION);
+            throw new BusinessException(CodeEnum.EMAIL_CODE_ALREADY_SENT);
         }
 
         // 使用secureRandom生成6位验证码

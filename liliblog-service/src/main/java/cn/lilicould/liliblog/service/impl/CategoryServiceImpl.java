@@ -173,7 +173,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category>
     )
     public void remove(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
-            throw new BusinessException(CodeEnum.PARAM_MISSING);
+            throw new BusinessException(CodeEnum.PARAM_MISSING, "分类ID列表");
         }
 
         this.removeByIds(ids);

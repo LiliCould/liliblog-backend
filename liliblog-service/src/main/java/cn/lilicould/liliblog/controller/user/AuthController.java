@@ -87,7 +87,7 @@ public class AuthController {
                                @CookieValue(name = "refresh_token",required = false) String refreshToken) {
 
         if (refreshToken == null) {
-            throw new BusinessException(CodeEnum.NO_REFRESH_TOKEN);
+            throw new BusinessException(CodeEnum.TOKEN_EXPIRED);
         }
 
         // 构建清除 Cookie（maxAge(0)）
@@ -110,7 +110,7 @@ public class AuthController {
         log.debug("收到刷新令牌请求");
         // 刷新令牌不存在
         if (refreshToken == null) {
-            return Result.error(CodeEnum.NO_REFRESH_TOKEN);
+            throw new BusinessException(CodeEnum.TOKEN_EXPIRED);
         }
         // 刷新令牌已过期
         if (!jwtUtil.isTokenValid(refreshToken)) {

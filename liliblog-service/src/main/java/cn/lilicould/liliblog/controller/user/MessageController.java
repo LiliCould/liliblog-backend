@@ -89,7 +89,7 @@ public class MessageController {
                 .eq(LikeRecord::getTargetId, id)
                 .eq(LikeRecord::getTargetType, TargetType.MESSAGE.getCode()));
         if (liked) {
-            throw new BusinessException(CodeEnum.REPEAT_OPERATION);
+            throw new BusinessException(CodeEnum.ALREADY_LIKED);
         }
 
         LikeRecord likeRecord = new LikeRecord();
@@ -109,8 +109,7 @@ public class MessageController {
                 .eq(LikeRecord::getTargetId, id)
                 .eq(LikeRecord::getTargetType, TargetType.MESSAGE.getCode()));
         if (likeRecord == null) {
-            log.error("未找到留言点赞记录，留言ID：{}", id);
-            throw new BusinessException(CodeEnum.SYSTEM_ERROR);
+            throw new BusinessException(CodeEnum.RESOURCE_NOT_FOUND);
         }
         likeRecordService.removeById(likeRecord);
         return Result.success();

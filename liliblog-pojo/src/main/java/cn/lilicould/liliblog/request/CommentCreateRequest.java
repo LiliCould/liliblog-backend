@@ -11,11 +11,11 @@ import java.io.Serializable;
 @Data
 @Schema(name = "发布评论参数")
 public class CommentCreateRequest implements Serializable {
-    @NotNull
+    @NotNull(message = "文章ID不能为空")
     @Schema(description = "文章ID(不管一二级评论都需要指定)")
     private Long articleId;
 
-    @NotBlank
+    @NotBlank(message = "评论内容不能为空")
     @Size(min = 1, max = 500, message = "评论内容长度必须在1-500个字符之间")
     @Schema(description = "评论内容")
     private String content;

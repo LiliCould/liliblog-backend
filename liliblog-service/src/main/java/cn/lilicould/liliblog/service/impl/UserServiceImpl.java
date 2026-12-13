@@ -160,7 +160,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     public void createUser(UserCreateRequest request) {
         // 验证密码
         if (!request.getPassword().equals(request.getConfirmPassword())) {
-            throw new BusinessException(CodeEnum.PASSWORD_MISMATCH);
+            throw new BusinessException(CodeEnum.PASSWORD_CONFIRM_MISMATCH);
         }
 
         // 校验邮箱是否已经存在

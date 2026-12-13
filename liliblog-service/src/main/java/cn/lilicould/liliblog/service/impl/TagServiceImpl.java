@@ -156,7 +156,7 @@ public class TagServiceImpl extends ServiceImpl<TagMapper, Tag>
     )
     public void delete(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
-            throw new BusinessException(CodeEnum.PARAM_MISSING);
+            throw new BusinessException(CodeEnum.PARAM_MISSING, "标签ID列表");
         }
         this.removeByIds(ids);
     }

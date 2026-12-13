@@ -225,7 +225,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article>
     )
     public void update(Long id, ArticleUpdateRequest articleUpdateRequest) {
         if (id == null) {
-            throw new BusinessException(CodeEnum.PARAM_MISSING);
+            throw new BusinessException(CodeEnum.PARAM_MISSING, "文章ID");
         }
 
         // 一次查询同时拿到存在性、作者和更新前状态，避免同一行被查 3 次

@@ -3,6 +3,13 @@ spring:
     name: liliblog
   profiles:
     active: dev
+  messages:
+    # 基础文件 i18n/messages.properties 必须存在，否则 Boot 跳过 MessageSource 自动装配
+    basename: i18n/messages
+    encoding: UTF-8
+    # 未支持的语言回落到基础 bundle → Java 里的中文默认文案，而不是服务器 JVM 语言
+    fallback-to-system-locale: false
+    use-code-as-default-message: false
   datasource:
     driver-class-name: ${liliblog.datasource.driver-class-name}
     url: ${liliblog.datasource.url}

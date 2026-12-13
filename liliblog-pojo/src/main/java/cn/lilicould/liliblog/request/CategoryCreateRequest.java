@@ -16,11 +16,11 @@ public class CategoryCreateRequest implements Serializable {
     @Schema(description = "分类名",example = "生活趣事")
     private String name;
 
-    @NotBlank
+    @NotBlank(message = "分类别名不能为空")
     @Schema(description = "分类别名",example = "life")
     private String slug;
 
-    @NotBlank
+    @NotBlank(message = "分类描述不能为空")
     @Schema(description = "描述",example = "分享生活小事")
     private String description;
 

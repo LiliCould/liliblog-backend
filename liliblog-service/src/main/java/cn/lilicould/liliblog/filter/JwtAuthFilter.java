@@ -1,6 +1,7 @@
 package cn.lilicould.liliblog.filter;
 
 import cn.lilicould.liliblog.enums.CodeEnum;
+import cn.lilicould.liliblog.i18n.ErrorMessageResolver;
 import cn.lilicould.liliblog.result.Result;
 import cn.lilicould.liliblog.util.JwtUtil;
 import cn.lilicould.liliblog.domain.security.SecurityUser;
@@ -38,6 +39,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private final JwtUtil jwtUtil;
     private final UserService userService;
     private final ObjectMapper objectMapper;
+    private final ErrorMessageResolver messages;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull FilterChain filterChain)
@@ -77,7 +79,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 }
             }
         } catch (Exception e) {
-            log.error("JWT 认证失败", e);
+            // 令牌过期是预期行为，用 debug 避免每个请求刷一条 error 日志
+            log.debug("JWT 认证失败: {}", e.getMessage());
 
             /*
                 不是认证接口且jwt验证失败的直接返回jwt已经过期
@@ -86,7 +89,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             if (!request.getRequestURI().startsWith("/auth")) {
                 response.setContentType(MediaType.APPLICATION_JSON_VALUE);
                 response.setCharacterEncoding(StandardCharsets.UTF_8);
-                response.getWriter().write(objectMapper.writeValueAsString(Result.error(CodeEnum.TOKEN_EXPIRED)));
+                response.getWriter().write(objectMapper.writeValueAsString(
+                        Result.error(CodeEnum.TOKEN_EXPIRED.getCode(), messages.resolve(CodeEnum.TOKEN_EXPIRED))));
                 return;
             }
         }

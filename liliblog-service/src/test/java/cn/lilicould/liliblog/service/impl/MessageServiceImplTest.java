@@ -169,7 +169,7 @@ class MessageServiceImplTest {
     void getMessageListWithInvalidSceneThrowsParamError() {
         BusinessException ex = assertThrows(BusinessException.class,
                 () -> messageService.getMessageList(buildQuery("unknown")));
-        assertEquals(CodeEnum.COMMON_PARAM_ERROR.getCode(), ex.getCode());
+        assertEquals(CodeEnum.MESSAGE_SCENE_UNSUPPORTED.getCode(), ex.getCode());
     }
 
     @Test
@@ -215,7 +215,7 @@ class MessageServiceImplTest {
 
         BusinessException ex = assertThrows(BusinessException.class,
                 () -> messageService.getChildMessageList(query));
-        assertEquals(CodeEnum.COMMON_PARAM_ERROR.getCode(), ex.getCode());
+        assertEquals(CodeEnum.PARAM_MISSING.getCode(), ex.getCode());
     }
 
     @Test
@@ -257,7 +257,7 @@ class MessageServiceImplTest {
 
         BusinessException ex = assertThrows(BusinessException.class,
                 () -> messageService.createMessage(createRequest, request));
-        assertEquals(CodeEnum.COMMON_PARAM_ERROR.getCode(), ex.getCode());
+        assertEquals(CodeEnum.PARAM_MISSING.getCode(), ex.getCode());
     }
 
     @Test
@@ -267,7 +267,7 @@ class MessageServiceImplTest {
 
         BusinessException ex = assertThrows(BusinessException.class,
                 () -> messageService.createMessage(createRequest, request));
-        assertEquals(CodeEnum.COMMON_PARAM_ERROR.getCode(), ex.getCode());
+        assertEquals(CodeEnum.MESSAGE_AVATAR_INVALID.getCode(), ex.getCode());
     }
 
     @Test

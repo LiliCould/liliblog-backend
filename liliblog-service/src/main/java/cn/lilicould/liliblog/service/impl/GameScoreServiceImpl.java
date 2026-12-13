@@ -38,9 +38,6 @@ public class GameScoreServiceImpl extends ServiceImpl<GameScoreMapper, GameScore
      */
     private static final int SCORE_PER_FOOD = 10;
 
-    private static final int MIN_DIFFICULTY = 1;
-    private static final int MAX_DIFFICULTY = 5;
-
     private static final int DEFAULT_LIMIT = 50;
     private static final int MAX_LIMIT = 100;
 
@@ -56,10 +53,8 @@ public class GameScoreServiceImpl extends ServiceImpl<GameScoreMapper, GameScore
     public GameScoreSubmitVO submit(String gameCode, Long userId, GameScoreSubmitRequest request) {
         checkGameCode(gameCode);
 
+        // 难度范围由 GameScoreSubmitRequest 的 @Min/@Max 校验，这里不再重复判断
         int difficulty = request.getDifficulty();
-        if (difficulty < MIN_DIFFICULTY || difficulty > MAX_DIFFICULTY) {
-            throw new BusinessException(CodeEnum.GAME_SCORE_OUT_OF_RANGE);
-        }
         int score = request.getFoods() * SCORE_PER_FOOD * difficulty;
 
         // 频率限制：3 秒内只允许提交一次

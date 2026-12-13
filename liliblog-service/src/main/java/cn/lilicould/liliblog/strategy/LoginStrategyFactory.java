@@ -38,7 +38,7 @@ public class LoginStrategyFactory {
     public LoginStrategy getStrategy(String loginType) {
         LoginStrategy strategy = strategyMap.get(loginType);
         if (strategy == null) {
-            throw new BusinessException(CodeEnum.NOT_SUPPORTED);
+            throw new BusinessException(CodeEnum.LOGIN_TYPE_NOT_SUPPORTED);
         }
         return strategy;
     }

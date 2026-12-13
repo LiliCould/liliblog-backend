@@ -162,7 +162,7 @@ class FileServiceImplTest {
         BusinessException exception = assertThrows(BusinessException.class,
                 () -> fileService.confirmUpload(confirmRequest("fake-etag")));
 
-        assertEquals(CodeEnum.FILE_VERIFY_FAILED.getCode(), exception.getCode());
+        assertEquals(CodeEnum.FILE_CONTENT_REJECTED.getCode(), exception.getCode());
         verify(ossUtil).deleteQuietly(record.getFileKey());
         assertEquals(StatusConstant.FILE_REJECTED, record.getStatus());
     }

@@ -1,6 +1,7 @@
 package cn.lilicould.liliblog.controller.admin;
 
 import cn.lilicould.liliblog.enums.CodeEnum;
+import cn.lilicould.liliblog.exception.BusinessException;
 import cn.lilicould.liliblog.result.Result;
 import cn.lilicould.liliblog.util.PageUtil;
 import cn.lilicould.liliblog.query.ArticleQuery;
@@ -48,7 +49,7 @@ public class AdminArticleController {
         ArticleDetailsVO articleDetailsVO = articleService.getArticle(id);
 
         if (articleDetailsVO == null) {
-            return Result.error(CodeEnum.ARTICLE_NOT_FOUND);
+            throw new BusinessException(CodeEnum.ARTICLE_NOT_FOUND);
         }
 
         return Result.success(articleDetailsVO);

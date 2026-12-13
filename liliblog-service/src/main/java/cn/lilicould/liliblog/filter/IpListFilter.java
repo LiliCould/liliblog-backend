@@ -3,6 +3,7 @@ package cn.lilicould.liliblog.filter;
 import cn.lilicould.liliblog.cache.RedisHelper;
 import cn.lilicould.liliblog.constant.RedisPrefixConstant;
 import cn.lilicould.liliblog.enums.CodeEnum;
+import cn.lilicould.liliblog.i18n.ErrorMessageResolver;
 import cn.lilicould.liliblog.result.Result;
 import cn.lilicould.liliblog.util.IpUtil;
 import jakarta.servlet.FilterChain;
@@ -31,6 +32,7 @@ public class IpListFilter extends OncePerRequestFilter {
     private final IpUtil ipUtil;
     private final RedisHelper redisHelper;
     private final ObjectMapper objectMapper;
+    private final ErrorMessageResolver messages;
 
     @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull FilterChain filterChain) throws ServletException, IOException {
@@ -52,7 +54,7 @@ public class IpListFilter extends OncePerRequestFilter {
             response.setContentType("application/json");
             response.setCharacterEncoding("UTF-8");
             response.getWriter().write(objectMapper.writeValueAsString(
-                    Result.error(CodeEnum.IP_IS_BANNER)
+                    Result.error(CodeEnum.IP_BANNED.getCode(), messages.resolve(CodeEnum.IP_BANNED))
             ));
             return;
         }
@@ -73,7 +75,7 @@ public class IpListFilter extends OncePerRequestFilter {
             response.setStatus(HttpServletResponse.SC_OK);
             response.setContentType("application/json");
             response.getWriter().write(objectMapper.writeValueAsString(
-                    Result.error(CodeEnum.IP_IS_BANNER)
+                    Result.error(CodeEnum.IP_BANNED.getCode(), messages.resolve(CodeEnum.IP_BANNED))
             ));
             return;
         }

@@ -83,13 +83,13 @@ class AuthServiceImplTest {
     }
 
     @Test
-    void loginWithUnsupportedTypeThrowsNotSupported() {
-        when(factory.getStrategy("wechat")).thenThrow(new BusinessException(CodeEnum.NOT_SUPPORTED));
+    void loginWithUnsupportedTypeThrows() {
+        when(factory.getStrategy("wechat")).thenThrow(new BusinessException(CodeEnum.LOGIN_TYPE_NOT_SUPPORTED));
         LoginRequest request = new LoginRequest();
         request.setLoginType("wechat");
 
         BusinessException ex = assertThrows(BusinessException.class, () -> authService.login(request, response));
-        assertEquals(CodeEnum.NOT_SUPPORTED.getCode(), ex.getCode());
+        assertEquals(CodeEnum.LOGIN_TYPE_NOT_SUPPORTED.getCode(), ex.getCode());
     }
 
     @Test
@@ -102,7 +102,7 @@ class AuthServiceImplTest {
         request.setNickname("用户");
 
         BusinessException ex = assertThrows(BusinessException.class, () -> authService.register(request));
-        assertEquals(CodeEnum.PASSWORD_MISMATCH.getCode(), ex.getCode());
+        assertEquals(CodeEnum.PASSWORD_CONFIRM_MISMATCH.getCode(), ex.getCode());
     }
 
     @Test
@@ -146,12 +146,12 @@ class AuthServiceImplTest {
     }
 
     @Test
-    void getEmailCodeWhenAlreadyExistsThrowsRepeatOperation() {
+    void getEmailCodeWhenAlreadyExistsThrows() {
         when(redisHelper.exists(RedisPrefixConstant.AUTH_EMAIL_CODE + "a@b.com")).thenReturn(true);
 
         BusinessException ex = assertThrows(BusinessException.class,
                 () -> authService.getEmailCode("a@b.com"));
-        assertEquals(CodeEnum.REPEAT_OPERATION.getCode(), ex.getCode());
+        assertEquals(CodeEnum.EMAIL_CODE_ALREADY_SENT.getCode(), ex.getCode());
     }
 
     @Test

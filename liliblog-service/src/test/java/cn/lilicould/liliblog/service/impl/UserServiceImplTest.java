@@ -184,7 +184,7 @@ class UserServiceImplTest {
         request.setNickname("用户");
 
         BusinessException ex = assertThrows(BusinessException.class, () -> userService.createUser(request));
-        assertEquals(CodeEnum.PASSWORD_MISMATCH.getCode(), ex.getCode());
+        assertEquals(CodeEnum.PASSWORD_CONFIRM_MISMATCH.getCode(), ex.getCode());
     }
 
     @Test

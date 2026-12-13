@@ -2,6 +2,7 @@ package cn.lilicould.liliblog.controller.user;
 
 import cn.lilicould.liliblog.context.BaseContext;
 import cn.lilicould.liliblog.enums.CodeEnum;
+import cn.lilicould.liliblog.exception.BusinessException;
 import cn.lilicould.liliblog.query.FileQuery;
 import cn.lilicould.liliblog.request.UploadAbandonRequest;
 import cn.lilicould.liliblog.request.UploadConfirmRequest;
@@ -116,8 +117,7 @@ public class FileController {
 
             return Result.success(result.url());
         } catch (IOException e) {
-            log.error("读取上传文件失败, originalFilename={}: {}", file.getOriginalFilename(), e.getMessage(), e);
-            return Result.error(CodeEnum.FILE_UPLOAD_FAIL.getCode(), "文件读取异常，请稍后重试");
+            throw new BusinessException(CodeEnum.FILE_STORAGE_ERROR, e);
         }
     }
 }

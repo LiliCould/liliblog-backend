@@ -71,7 +71,7 @@ public class ArticleController {
         ArticleDetailsVO articleDetailsVO = articleService.getArticleBySlug(slug);
 
         if (articleDetailsVO == null) {
-            return Result.error(CodeEnum.ARTICLE_NOT_FOUND);
+            throw new BusinessException(CodeEnum.ARTICLE_NOT_FOUND);
         }
 
         return Result.success(articleDetailsVO);
@@ -121,7 +121,7 @@ public class ArticleController {
 
         // 已经点赞
         if (likeRecordService.exists(new LambdaQueryWrapper<LikeRecord>().eq(LikeRecord::getUserId, BaseContext.getCurrentUserId()).eq(LikeRecord::getTargetId, id).eq(LikeRecord::getTargetType, TargetType.ARTICLE.getCode()))) {
-            throw new BusinessException(CodeEnum.REPEAT_OPERATION);
+            throw new BusinessException(CodeEnum.ALREADY_LIKED);
         }
         // 按理说逻辑上不存在重复点赞（因为上面处理了），只需要save就可以了，但是为了以防万一，这里还是用了saveOrUpdate
         likeRecordService.saveOrUpdate(likeRecord);
@@ -139,8 +139,7 @@ public class ArticleController {
                         .eq(LikeRecord::getTargetId, targetId)
                         .eq(LikeRecord::getTargetType, TargetType.ARTICLE.getCode()));
         if (likeRecord == null) {
-            log.error("未找到点赞记录");
-            throw new BusinessException(CodeEnum.SYSTEM_ERROR);
+            throw new BusinessException(CodeEnum.RESOURCE_NOT_FOUND);
         }
         likeRecordService.removeById(likeRecord);
 

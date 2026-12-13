@@ -155,12 +155,11 @@ public class OssUtil {
             if (!uploadPermits.tryAcquire(ossProperties.getQueueWaitSeconds(), TimeUnit.SECONDS)) {
                 log.warn("等待上传许可超时: 并发上限={}, 排队上限={}s",
                         ossProperties.getMaxConcurrentUploads(), ossProperties.getQueueWaitSeconds());
-                throw new BusinessException(CodeEnum.FILE_UPLOAD_FAIL.getCode(),
-                        "当前上传任务较多，请稍后重试");
+                throw new BusinessException(CodeEnum.FILE_STORAGE_ERROR);
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new BusinessException(CodeEnum.FILE_UPLOAD_FAIL.getCode(), "文件上传被中断");
+            throw new BusinessException(CodeEnum.FILE_STORAGE_ERROR, e);
         }
     }
 
@@ -249,8 +248,7 @@ public class OssUtil {
             } while (StringUtils.hasText(marker) && result.size() < limit);
         } catch (QiniuException e) {
             log.error("列举OSS对象失败, prefix={}: {}", prefix, e.getMessage(), e);
-            throw new BusinessException(CodeEnum.FILE_BACKFILL_FAILED.getCode(),
-                    "列举存储对象失败: " + e.getMessage());
+            throw new BusinessException(CodeEnum.FILE_BACKFILL_FAILED, e);
         }
         return result;
     }
@@ -282,7 +280,7 @@ public class OssUtil {
                 ? ossProperties.getCheckBaseUrl()
                 : ossProperties.getOssUrl();
         if (!StringUtils.hasText(baseUrl)) {
-            throw new BusinessException(CodeEnum.FILE_VERIFY_FAILED.getCode(), "未配置文件校验地址");
+            throw new BusinessException(CodeEnum.FILE_VERIFY_FAILED);
         }
         String url = baseUrl.endsWith("/") ? baseUrl + key : baseUrl + "/" + key;
         int readBytes = Math.max(1, maxBytes);
@@ -302,10 +300,10 @@ public class OssUtil {
             return tika.detect(new ByteArrayInputStream(response.body()));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new BusinessException(CodeEnum.FILE_VERIFY_FAILED.getCode(), "文件校验被中断");
+            throw new BusinessException(CodeEnum.FILE_VERIFY_FAILED, e);
         } catch (IOException | IllegalArgumentException e) {
             log.error("远程魔数检测异常, key={}: {}", key, e.getMessage(), e);
-            throw new BusinessException(CodeEnum.FILE_VERIFY_FAILED.getCode(), "文件内容校验失败，请稍后重试");
+            throw new BusinessException(CodeEnum.FILE_VERIFY_FAILED, e);
         }
     }
 
@@ -388,7 +386,7 @@ public class OssUtil {
                 throw be;
             }
             log.error("文件流重置失败, fileName={}: {}", safeFileName, e.getMessage(), e);
-            throw new BusinessException(CodeEnum.FILE_UPLOAD_FAIL.getCode(), "文件读取异常，请稍后重试");
+            throw new BusinessException(CodeEnum.FILE_STORAGE_ERROR, e);
         }
         // 校验通过，流已回退到起始位置
 
@@ -399,14 +397,14 @@ public class OssUtil {
             Response response = uploadManager.put(bufferedStream, ossKey, getAuthToken(), null, mimeType);
             if (!response.isOK()) {
                 log.error("OSS 上传响应异常, ossKey={}, statusCode={}", ossKey, response.statusCode);
-                throw new BusinessException(CodeEnum.FILE_UPLOAD_FAIL.getCode(), "文件上传失败，服务响应异常");
+                throw new BusinessException(CodeEnum.FILE_STORAGE_ERROR);
             }
             log.debug("OSS 上传成功, ossKey={}, mimeType={}", ossKey, mimeType);
             String url = ossProperties.getOssUrl() + "/" + ossKey;
             return new OssUploadResult(url, ossKey, mimeType);
         } catch (QiniuException e) {
             log.error("OSS 上传失败, ossKey={}: {}", ossKey, e.getMessage(), e);
-            throw new BusinessException(CodeEnum.FILE_UPLOAD_FAIL.getCode(), "文件上传失败: " + e.getMessage());
+            throw new BusinessException(CodeEnum.FILE_STORAGE_ERROR, e);
         } finally {
             uploadPermits.release();
             closeQuietly(bufferedStream);
@@ -499,8 +497,7 @@ public class OssUtil {
         if (limit == null || fileSize <= limit.toBytes()) {
             return;
         }
-        throw new BusinessException(CodeEnum.FILE_UPLOAD_OVER_SIZE.getCode(),
-                "上传文件超过大小限制(" + limit.toMegabytes() + "MB)");
+        throw new BusinessException(CodeEnum.FILE_TOO_LARGE, String.valueOf(limit.toMegabytes()));
     }
 
     /**

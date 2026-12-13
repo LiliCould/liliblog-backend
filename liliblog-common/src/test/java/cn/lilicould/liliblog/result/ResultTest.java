@@ -19,7 +19,7 @@ class ResultTest {
         Result<Object> result = Result.success();
 
         assertEquals(CodeEnum.SUCCESS.getCode(), result.getCode());
-        assertEquals(CodeEnum.SUCCESS.getMessage(), result.getMsg());
+        assertEquals(CodeEnum.SUCCESS.getDefaultMessage(), result.getMsg());
         assertNull(result.getData());
         assertNotNull(result.getTime());
     }
@@ -30,7 +30,7 @@ class ResultTest {
         Result<String> result = Result.success(data);
 
         assertEquals(CodeEnum.SUCCESS.getCode(), result.getCode());
-        assertEquals(CodeEnum.SUCCESS.getMessage(), result.getMsg());
+        assertEquals(CodeEnum.SUCCESS.getDefaultMessage(), result.getMsg());
         assertEquals(data, result.getData());
         assertNotNull(result.getTime());
     }
@@ -43,14 +43,5 @@ class ResultTest {
         assertEquals("文件上传失败", result.getMsg());
         assertNull(result.getData());
         assertNotNull(result.getTime());
-    }
-
-    @Test
-    void errorWithCodeEnum() {
-        Result<String> result = Result.error(CodeEnum.TOKEN_EXPIRED);
-
-        assertEquals(CodeEnum.TOKEN_EXPIRED.getCode(), result.getCode());
-        assertEquals(CodeEnum.TOKEN_EXPIRED.getMessage(), result.getMsg());
-        assertNull(result.getData());
     }
 }

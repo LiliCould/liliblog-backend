@@ -67,12 +67,12 @@ public class UserController {
         }
 
         // 验证两次密码是否匹配，需要先判空
-        if (userUpdateRequest.getNewPassword() != null
-                && userUpdateRequest.getConfirmPassword() != null
-                && !userUpdateRequest.getNewPassword().equals(userUpdateRequest.getConfirmPassword())) {
-            throw new BusinessException(CodeEnum.PASSWORD_NOT_MATCH);
-        } else {
-            user.setPassword(passwordEncoder.encode(userUpdateRequest.getNewPassword()));
+        String newPassword = userUpdateRequest.getNewPassword();
+        if (newPassword != null) {
+            if (!newPassword.equals(userUpdateRequest.getConfirmPassword())) {
+                throw new BusinessException(CodeEnum.PASSWORD_CONFIRM_MISMATCH);
+            }
+            user.setPassword(passwordEncoder.encode(newPassword));
         }
 
         // 昵称验证

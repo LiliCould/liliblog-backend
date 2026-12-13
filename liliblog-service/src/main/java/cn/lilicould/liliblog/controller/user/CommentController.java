@@ -101,7 +101,7 @@ public class CommentController {
                 .eq(LikeRecord::getUserId, BaseContext.getCurrentUserId())
                 .eq(LikeRecord::getTargetId, id)
                 .eq(LikeRecord::getTargetType, TargetType.COMMENT.getCode()))) {
-            throw new BusinessException(CodeEnum.REPEAT_OPERATION);
+            throw new BusinessException(CodeEnum.ALREADY_LIKED);
         }
         // 按理说逻辑上不存在重复点赞（因为上面处理了），只需要save就可以了，但是为了以防万一，这里还是用了saveOrUpdate
         likeRecordService.saveOrUpdate(likeRecord);
@@ -119,8 +119,7 @@ public class CommentController {
                         .eq(LikeRecord::getTargetId, targetId)
                         .eq(LikeRecord::getTargetType, TargetType.COMMENT.getCode()));
         if (likeRecord == null) {
-            log.error("未找到点赞记录");
-            throw new BusinessException(CodeEnum.SYSTEM_ERROR);
+            throw new BusinessException(CodeEnum.RESOURCE_NOT_FOUND);
         }
         likeRecordService.removeById(likeRecord);
 

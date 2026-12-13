@@ -48,8 +48,12 @@ public class SecurityConfig {
                 "Content-Type",
                 "Accept",
                 "X-Requested-With",
-                "Origin"
+                "Origin",
+                // 用户显式选择的语言；Accept-Language 虽在 CORS 安全列表内，一并声明便于排查
+                "User-Language",
+                "Accept-Language"
         ));
+        configuration.setExposedHeaders(List.of("Content-Language"));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 

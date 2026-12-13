@@ -56,7 +56,7 @@ public class AdminAuditLogController {
     @Operation(summary = "批量删除审计日志")
     public Result<?> deleteAuditLogs(@RequestBody List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
-            throw new BusinessException(CodeEnum.PARAM_MISSING);
+            throw new BusinessException(CodeEnum.PARAM_MISSING, "审计日志ID列表");
         }
         // 批量删除日志
         auditLogService.removeByIds(ids);

@@ -45,7 +45,7 @@ public class EmailLoginStrategy implements LoginStrategy {
         String redisCode = redisHelper.get(RedisPrefixConstant.AUTH_EMAIL_CODE + req.getEmail(), String.class);
         if (!code.equals(redisCode)) {
             // 验证码错误
-            throw new BusinessException(CodeEnum.CODE_ERROR);
+            throw new BusinessException(CodeEnum.VERIFY_CODE_ERROR);
         }
 
         // 从数据库查询用户,这里查询不用判空，若空会自己抛出异常

@@ -76,7 +76,7 @@ public class FileServiceImpl extends ServiceImpl<FileRecordMapper, FileRecord> i
     @Override
     public UploadTokenVO issueUploadToken(UploadTokenRequest request) {
         if (!ossProperties.isDirectUploadEnabled()) {
-            throw new BusinessException(CodeEnum.FILE_UPLOAD_FAIL.getCode(), "前端直传未开启，请使用后台上传接口");
+            throw new BusinessException(CodeEnum.FILE_STORAGE_ERROR);
         }
 
         Long userId = currentUserId();
@@ -88,8 +88,7 @@ public class FileServiceImpl extends ServiceImpl<FileRecordMapper, FileRecord> i
 
         long limit = sizeLimitBytes(type);
         if (request.getFileSize() > limit) {
-            throw new BusinessException(CodeEnum.FILE_UPLOAD_OVER_SIZE.getCode(),
-                    "上传文件超过大小限制(" + (limit >> 20) + "MB)");
+            throw new BusinessException(CodeEnum.FILE_TOO_LARGE, String.valueOf(limit >> 20));
         }
         checkPending(userId);
         checkQuota(userId, request.getFileSize());
@@ -160,14 +159,13 @@ public class FileServiceImpl extends ServiceImpl<FileRecordMapper, FileRecord> i
         if (StringUtils.hasText(request.getHash())
                 && !request.getHash().equalsIgnoreCase(info.hash)) {
             reject(record, "文件hash与上传结果不一致",
-                    new BusinessException(CodeEnum.FILE_VERIFY_FAILED));
+                    new BusinessException(CodeEnum.FILE_CONTENT_REJECTED));
         }
 
         long limit = sizeLimitBytes(record.getBizType());
         if (info.fsize > limit) {
             reject(record, "文件大小超过限制",
-                    new BusinessException(CodeEnum.FILE_UPLOAD_OVER_SIZE.getCode(),
-                            "上传文件超过大小限制(" + (limit >> 20) + "MB)"));
+                    new BusinessException(CodeEnum.FILE_TOO_LARGE, String.valueOf(limit >> 20)));
         }
 
         if (ossProperties.isMagicCheckOnConfirm()) {
@@ -254,7 +252,7 @@ public class FileServiceImpl extends ServiceImpl<FileRecordMapper, FileRecord> i
             if (statusCode != QINIU_NO_SUCH_FILE && statusCode != 404) {
                 log.error("管理员删除文件失败: fileId={}, key={}, statusCode={}",
                         id, record.getFileKey(), statusCode, e);
-                throw new BusinessException(CodeEnum.FILE_UPLOAD_FAIL.getCode(), "删除存储对象失败，请稍后重试");
+                throw new BusinessException(CodeEnum.FILE_STORAGE_ERROR, e);
             }
         }
         removeById(id);
@@ -501,8 +499,7 @@ public class FileServiceImpl extends ServiceImpl<FileRecordMapper, FileRecord> i
             return;
         }
         if (count != null && count > ossProperties.getDailyCountLimit()) {
-            throw new BusinessException(CodeEnum.FILE_UPLOAD_LIMIT_EXCEEDED.getCode(),
-                    "今日上传次数已达上限(" + ossProperties.getDailyCountLimit() + "次)");
+            throw new BusinessException(CodeEnum.FILE_DAILY_LIMIT_EXCEEDED);
         }
 
         String bytesKey = RedisPrefixConstant.FILE_UPLOAD_DAILY_BYTES + userId + ":" + day;
@@ -518,8 +515,7 @@ public class FileServiceImpl extends ServiceImpl<FileRecordMapper, FileRecord> i
         }
         long dailyBytesLimit = ossProperties.getDailyBytesLimit().toBytes();
         if (bytes != null && bytes > dailyBytesLimit) {
-            throw new BusinessException(CodeEnum.FILE_UPLOAD_LIMIT_EXCEEDED.getCode(),
-                    "今日上传流量已达上限(" + ossProperties.getDailyBytesLimit().toMegabytes() + "MB)");
+            throw new BusinessException(CodeEnum.FILE_DAILY_LIMIT_EXCEEDED);
         }
     }
 
@@ -544,8 +540,7 @@ public class FileServiceImpl extends ServiceImpl<FileRecordMapper, FileRecord> i
                 .ge(FileRecord::getCreateTime,
                         LocalDateTime.now().minusHours(ossProperties.getPendingExpireHours())));
         if (pendingCount >= Math.max(1, ossProperties.getMaxPendingPerUser())) {
-            throw new BusinessException(CodeEnum.FILE_UPLOAD_LIMIT_EXCEEDED.getCode(),
-                    "待确认的上传任务过多，请稍后重试");
+            throw new BusinessException(CodeEnum.FILE_PENDING_TOO_MANY);
         }
     }
 
@@ -560,7 +555,7 @@ public class FileServiceImpl extends ServiceImpl<FileRecordMapper, FileRecord> i
     private String buildUrl(String key) {
         String baseUrl = ossProperties.getOssUrl();
         if (!StringUtils.hasText(baseUrl)) {
-            throw new BusinessException(CodeEnum.FILE_UPLOAD_FAIL.getCode(), "未配置 oss.oss-url");
+            throw new BusinessException(CodeEnum.FILE_STORAGE_ERROR);
         }
         return baseUrl.endsWith("/") ? baseUrl + key : baseUrl + "/" + key;
     }

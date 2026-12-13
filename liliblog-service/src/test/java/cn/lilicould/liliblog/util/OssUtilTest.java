@@ -150,8 +150,8 @@ class OssUtilTest {
         BusinessException e = assertThrows(BusinessException.class,
                 () -> ossUtil.uploadFile(new ByteArrayInputStream(PNG_BYTES), "photo.png", "cover"));
 
-        assertEquals(CodeEnum.FILE_UPLOAD_FAIL.getCode(), e.getCode());
-        assertEquals("文件上传失败，服务响应异常", e.getMessage());
+        assertEquals(CodeEnum.FILE_STORAGE_ERROR.getCode(), e.getCode());
+        assertEquals(CodeEnum.FILE_STORAGE_ERROR.getDefaultMessage(), e.getMessage());
     }
 
     @Test
@@ -162,8 +162,9 @@ class OssUtilTest {
         BusinessException e = assertThrows(BusinessException.class,
                 () -> ossUtil.uploadFile(new ByteArrayInputStream(PNG_BYTES), "photo.png", "cover"));
 
-        assertEquals(CodeEnum.FILE_UPLOAD_FAIL.getCode(), e.getCode());
-        assertTrue(e.getMessage().startsWith("文件上传失败:"));
+        assertEquals(CodeEnum.FILE_STORAGE_ERROR.getCode(), e.getCode());
+        assertTrue(e.getCause() instanceof QiniuException, "原始异常应作为 cause 保留用于日志");
+        assertEquals(CodeEnum.FILE_STORAGE_ERROR.getDefaultMessage(), e.getMessage());
     }
 
     // ── 以下为文件上传性能/健壮性改造引入的用例 ──
@@ -181,8 +182,8 @@ class OssUtilTest {
         BusinessException e = assertThrows(BusinessException.class,
                 () -> ossUtil.uploadFile(exploding, "big.png", "cover", DataSize.ofMegabytes(6).toBytes()));
 
-        assertEquals(CodeEnum.FILE_UPLOAD_OVER_SIZE.getCode(), e.getCode());
-        assertTrue(e.getMessage().contains("5MB"), "提示语应带上实际配置的上限, 实际=" + e.getMessage());
+        assertEquals(CodeEnum.FILE_TOO_LARGE.getCode(), e.getCode());
+        assertEquals("5", e.getArgs()[0], "参数里应带上实际配置的上限，用于日志");
     }
 
     @Test
@@ -197,8 +198,8 @@ class OssUtilTest {
         BusinessException e = assertThrows(BusinessException.class,
                 () -> ossUtil.uploadFile(exploding, "big.png", "file", DataSize.ofMegabytes(41).toBytes()));
 
-        assertEquals(CodeEnum.FILE_UPLOAD_OVER_SIZE.getCode(), e.getCode());
-        assertTrue(e.getMessage().contains("40MB"), "提示语应回落到 defaultSizeLimit, 实际=" + e.getMessage());
+        assertEquals(CodeEnum.FILE_TOO_LARGE.getCode(), e.getCode());
+        assertEquals("40", e.getArgs()[0], "参数里应带上默认上限，用于日志");
     }
 
     @Test
@@ -326,8 +327,8 @@ class OssUtilTest {
         try {
             BusinessException e = assertThrows(BusinessException.class,
                     () -> ossUtil.uploadFile(new ByteArrayInputStream(PNG_BYTES), "photo.png", "cover"));
-            assertEquals(CodeEnum.FILE_UPLOAD_FAIL.getCode(), e.getCode());
-            assertTrue(e.getMessage().contains("较多"), "排队耗尽应提示繁忙而非上传失败, 实际=" + e.getMessage());
+            assertEquals(CodeEnum.FILE_STORAGE_ERROR.getCode(), e.getCode());
+            assertEquals(CodeEnum.FILE_STORAGE_ERROR.getDefaultMessage(), e.getMessage());
             // 排队失败不应消耗上游资源
             verify(uploadManager, never()).put(any(InputStream.class), anyString(), anyString(),
                     isNull(), anyString());

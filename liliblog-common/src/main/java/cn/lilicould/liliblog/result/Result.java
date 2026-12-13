@@ -28,11 +28,17 @@ public class Result<T> implements Serializable {
         Result<T> result = new Result<>();
         result.data = object;
         result.code = CodeEnum.SUCCESS.getCode();
-        result.msg = CodeEnum.SUCCESS.getMessage();
+        result.msg = CodeEnum.SUCCESS.getDefaultMessage();
         result.time = LocalDateTime.now();
         return result;
     }
 
+    /**
+     * 错误结果。文案由调用方按请求语言解析后传入。
+     *
+     * <p>业务错误请直接抛 {@code BusinessException}，由全局处理器统一记录日志并解析文案，
+     * 不要在控制器里手工拼错误响应。</p>
+     */
     public static <T> Result<T> error(Integer code, String msg) {
         Result<T> result = new Result<>();
         result.msg = msg;
@@ -40,13 +46,5 @@ public class Result<T> implements Serializable {
         result.data = null;
         result.time = LocalDateTime.now();
         return result;
-    }
-
-    /**
-     * 错误信息
-     * @param codeEnum 状态枚举
-     */
-    public static <T> Result<T> error(CodeEnum codeEnum) {
-        return error(codeEnum.getCode(), codeEnum.getMessage());
     }
 }

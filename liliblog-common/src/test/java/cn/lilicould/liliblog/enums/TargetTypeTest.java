@@ -19,10 +19,12 @@ class TargetTypeTest {
         assertEquals("评论", TargetType.COMMENT.getName());
         assertEquals(2, TargetType.USER.getCode());
         assertEquals("用户", TargetType.USER.getName());
+        assertEquals(3, TargetType.MESSAGE.getCode());
+        assertEquals("留言", TargetType.MESSAGE.getName());
     }
 
     @Test
     void countAndOrder() {
-        assertEquals(3, TargetType.values().length);
+        assertEquals(4, TargetType.values().length);
     }
 }
